@@ -1,7 +1,6 @@
 # kaizen-studio
 
-Tooling for building motion components the way you'd build any other software: tune them against
-the real running code, then lint them for the motion defects that are easy to ship and hard to see.
+Animation rigging that configures itself from your code. Reads a component's existing props, declares the ones that drive motion as variables, and puts each on a slider in a live tuning bench. Flags GSAP motion defects like layout-property animation and easing sprawl. Apply writes the tuned values back to the call site.
 
 Two parts:
 
