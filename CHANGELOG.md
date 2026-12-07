@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 `fd43080..8f9e4df`
+
+- **Added** `design-patterns`: picks a design direction from a catalogue of archetypes and emits a buildable directive.
+- **Added** `brand-guide` (a static brand-guide site from a brand kit, with its test suite) and `apply-brand`.
+- **Added** `og-and-seo` (metadata, share image, JSON-LD) and `interactive-hero-banner` (a layered, cursor-reactive hero).
+
 ## 2026-12-07 `1336086..162b4dd`
 
 - **Added** site synthesis: `site-synth`, `site-harvest`, `motion-forensics`, `studio`. Builds a multi-section site from a source URL or a design brief, rebuilding its layout and motion.
