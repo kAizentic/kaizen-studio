@@ -1,0 +1,10 @@
+{
+  "target": {"domain": "garish.example", "url": "https://garish.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#FFE94A", "role": "primary", "source": "static_css", "confidence": "measured"},
+      {"hex": "#FFF9C0", "role": "neutral", "source": "static_css", "confidence": "measured"},
+      {"hex": "#FFD400", "role": "accent", "source": "static_css", "confidence": "measured"}
+    ]
+  }
+}

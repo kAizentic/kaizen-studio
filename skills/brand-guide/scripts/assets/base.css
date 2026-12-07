@@ -1,0 +1,92 @@
+/* Brand guide base styles — all color comes from the :root brand tokens. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--brand-font, system-ui, sans-serif);
+  line-height: 1.6;
+}
+main { max-width: 60rem; margin: 0 auto; padding: 3rem 1.5rem; }
+section { margin: 4rem 0; }
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.5rem; border-bottom: 1px solid var(--brand-muted); padding-bottom: 0.5rem; }
+.section-no { color: var(--brand-accent); font-variant-numeric: tabular-nums; margin-right: 0.5em; }
+.swatch {
+  display: flex; align-items: center; gap: 0.75rem;
+  width: 100%; padding: 0.6rem 0.75rem; margin: 0.25rem 0;
+  background: var(--brand-surface); color: var(--brand-text);
+  border: 1px solid var(--brand-muted); border-radius: 8px;
+  font: inherit; cursor: pointer; text-align: left;
+}
+.swatch:hover { border-color: var(--brand-accent); }
+.swatch.copied::after { content: "copied"; color: var(--brand-accent); margin-left: auto; }
+.chip { width: 2rem; height: 2rem; border-radius: 6px; border: 1px solid var(--brand-muted); flex: none; }
+.badge {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em; vertical-align: middle;
+  padding: 0.2em 0.6em; border-radius: 999px; border: 1px solid var(--brand-muted);
+}
+.badge-free { color: var(--brand-accent); border-color: var(--brand-accent); }
+.badge-commercial { color: var(--brand-muted); }
+.font-family { margin: 2rem 0; }
+.specimen { font-size: 1.6rem; margin: 0.5rem 0; }
+.font-meta { color: var(--brand-muted); font-size: 0.85rem; }
+.font-dl, .font-foundry { color: var(--brand-accent); }
+.license-note { color: var(--brand-muted); font-size: 0.85rem; }
+
+/* Components — button atoms + click-to-reveal Code */
+.atom { margin: 2rem 0; }
+.atom-variant {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+  padding: 1rem 0; border-top: 1px solid var(--brand-muted);
+}
+.atom-label { width: 6rem; color: var(--brand-muted); font-size: 0.85rem; }
+.atom-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; line-height: 1; cursor: pointer;
+}
+.atom-reveal, .atom-copy {
+  font: inherit; font-size: 0.8rem; cursor: pointer;
+  background: transparent; color: var(--brand-muted);
+  border: 1px solid var(--brand-muted); border-radius: 6px; padding: 0.3rem 0.6rem;
+}
+.atom-reveal:hover, .atom-copy:hover { color: var(--brand-accent); border-color: var(--brand-accent); }
+.atom-reveal.open { color: var(--brand-accent); border-color: var(--brand-accent); }
+.atom-copy.copied::after { content: " ✓"; }
+.atom-snippet {
+  flex-basis: 100%; margin: 0.25rem 0 0; padding: 1rem;
+  background: var(--brand-surface); border: 1px solid var(--brand-muted); border-radius: 8px;
+  overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+}
+
+/* Design Principles + Voice */
+.pillar {
+  margin: 1.25rem 0; padding: 1rem 1.25rem;
+  background: var(--brand-surface); border-left: 3px solid var(--brand-accent); border-radius: 6px;
+}
+.pillar h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.pillar-evidence { margin: 0; color: var(--brand-muted); font-size: 0.9rem; }
+.voice-valueprop { font-size: 1.3rem; line-height: 1.4; }
+.voice-buyer, .voice-traits { color: var(--brand-muted); }
+.voice-themes { color: var(--brand-muted); }
+
+/* Logo Assets */
+.logo-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem; margin: 1rem 0;
+}
+.logo-cell {
+  margin: 0; padding: 1rem; border: 1px solid var(--brand-muted); border-radius: 8px;
+  background: var(--brand-surface); text-align: center;
+}
+.logo-cell.on-dark { background: #111418; }
+.logo-preview { display: flex; align-items: center; justify-content: center; min-height: 4rem; }
+.logo-preview svg, .logo-preview img { max-width: 100%; max-height: 4rem; }
+.logo-cell figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--brand-muted); }
+.clearspace-block { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.clearspace-note { color: var(--brand-muted); font-size: 0.9rem; margin: 0; }
+.logo-usage { display: flex; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.logo-do svg { max-height: 3rem; }
+.donts { margin: 0; padding-left: 1.1rem; color: var(--brand-muted); }
+.donts li { margin: 0.2rem 0; }
+.logo-bundle { color: var(--brand-accent); font-weight: 600; }

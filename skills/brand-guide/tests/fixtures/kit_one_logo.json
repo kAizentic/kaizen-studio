@@ -1,0 +1,12 @@
+{
+  "target": {"domain": "one-logo.example", "url": "https://one-logo.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#122B45", "role": "primary", "source": "static_css", "confidence": "measured"},
+      {"hex": "#F4B41A", "role": "accent", "source": "static_css", "confidence": "measured"}
+    ],
+    "logo_variants": [
+      {"label": "primary", "format": "svg", "source": "brandfetch", "path": "logos/wordmark.svg"}
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "target": {"domain": "thin-brand.example", "url": "https://thin-brand.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#1B1B1B", "role": "primary", "source": "static_css", "confidence": "measured"},
+      {"hex": "#E4572E", "role": "accent", "source": "static_css", "confidence": "measured"}
+    ]
+  }
+}

@@ -41,11 +41,15 @@ Some components built with these tools:
 | `skills/studio/` | The entry point for building from a brief instead of a source site. |
 | `skills/site-cms/editor-kit/` | The inline editor that `scripts/install_kit.mjs` drops into a Next.js app router project. |
 | `skills/site-cms/docs/adr/` | Why the editor runs on the real render rather than a canvas board, and how the drag/reorder/undo layer works. |
+| `skills/design-patterns/` | Picks a design direction for a brand and a vibe from a catalogue of award-grade archetypes, and emits a buildable directive: layout, hero, motion, type, color. |
+| `skills/brand-guide/` | Builds a static brand-guide site from a brand kit: color system, typography, principles, components, logos. Each section renders only when the kit has the data. |
+| `skills/apply-brand/` | Applies a full brand identity (neutrals, accents, cycling rules, typography) to any artifact. |
+| `skills/og-and-seo/` | On-page SEO metadata, an Open Graph share image and JSON-LD for a built site, taken from the brand kit. |
+| `skills/interactive-hero-banner/` | A layered, cursor-reactive hero with a landing reveal, a settle, and idle pointer parallax. |
 
 The site pipeline calls a few skills that aren't in this repo. `brand-teardown` and `site-crawl` are
 in [kaizen](https://github.com/kAizentic/kaizen). `frontend-design` and `ui-ux-pro-max` are
-third-party skills; install them from their own repos. The design-direction and SEO steps
-(`design-patterns`, `og-and-seo`) aren't published. The component library the pipeline builds
+third-party skills; install them from their own repos. The component library the pipeline builds
 into isn't included either; [the demo site](https://mrmichael-parts-bin.netlify.app/) shows it.
 
 ## Quick start

@@ -1,0 +1,21 @@
+{
+  "target": {"domain": "soehne-brand.example", "url": "https://soehne-brand.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#101014", "role": "primary", "source": "playwright", "confidence": "measured"},
+      {"hex": "#EDEDEF", "role": "neutral", "source": "playwright", "confidence": "measured"}
+    ],
+    "typography": [
+      {"family": "Söhne", "usage": "heading", "source": "playwright", "confidence": "measured"}
+    ],
+    "font_files": [
+      {
+        "family": "Söhne",
+        "license": "commercial",
+        "usages": ["heading"],
+        "foundry_url": "https://klim.co.nz/retail-fonts/soehne/",
+        "css_urls": ["https://cdn.soehne-brand.example/soehne-buch.woff2"]
+      }
+    ]
+  }
+}

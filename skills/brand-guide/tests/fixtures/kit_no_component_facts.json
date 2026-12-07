@@ -1,0 +1,21 @@
+{
+  "target": {"domain": "nocompfacts.example", "url": "https://nocompfacts.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#2A2A2A", "role": "primary", "source": "static_css", "confidence": "measured"},
+      {"hex": "#D64545", "role": "accent", "source": "static_css", "confidence": "measured"}
+    ],
+    "typography": [
+      {"family": "Inter", "usage": "body", "source": "brandfetch", "confidence": "measured"}
+    ],
+    "font_files": [
+      {
+        "family": "Inter",
+        "license": "free-bundled",
+        "usages": ["body"],
+        "weights": [400],
+        "files": [{"path": "fonts/inter-400.woff2", "format": "woff2", "weight": 400}]
+      }
+    ]
+  }
+}

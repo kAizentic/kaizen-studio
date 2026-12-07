@@ -1,0 +1,46 @@
+{
+  "target": {"domain": "stripe.com", "url": "https://stripe.com", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "logo": {"url": "https://example.com/logo.svg", "format": "svg", "source": "brandfetch"},
+    "logo_variants": [
+      {"label": "wordmark", "format": "svg", "source": "brandfetch", "path": "logos/wordmark.svg"},
+      {"label": "icon", "format": "svg", "source": "brandfetch", "path": "logos/multicolor.svg"}
+    ],
+    "palette": [
+      {"hex": "#0A2540", "role": "primary", "source": "brandfetch", "confidence": "measured"},
+      {"hex": "#533AFD", "role": "accent", "source": "brandfetch", "confidence": "measured"},
+      {"hex": "#F6F9FC", "role": "neutral", "source": "playwright", "confidence": "measured"},
+      {"hex": "#425466", "role": "secondary", "source": "playwright", "confidence": "measured"}
+    ],
+    "typography": [
+      {"family": "Inter", "usage": "heading", "source": "brandfetch", "confidence": "measured"},
+      {"family": "Inter", "usage": "body", "source": "brandfetch", "confidence": "measured"}
+    ],
+    "component_facts": {
+      "bg": "#533afd",
+      "text_color": "#ffffff",
+      "radius": "6px",
+      "padding": "10px 18px",
+      "font_weight": "600",
+      "shadow": "rgba(0, 0, 0, 0.2) 0px 1px 2px 0px",
+      "source": "playwright",
+      "confidence": "measured"
+    },
+    "font_files": [
+      {
+        "family": "Inter",
+        "license": "free-bundled",
+        "usages": ["heading", "body"],
+        "weights": [400, 700],
+        "files": [
+          {"path": "fonts/inter-400.woff2", "format": "woff2", "weight": 400},
+          {"path": "fonts/inter-700.woff2", "format": "woff2", "weight": 700}
+        ]
+      }
+    ]
+  },
+  "positioning": {
+    "value_prop_stated": "Financial infrastructure for the internet",
+    "tone": [{"descriptor": "precise", "evidence": "short declarative sentences"}]
+  }
+}

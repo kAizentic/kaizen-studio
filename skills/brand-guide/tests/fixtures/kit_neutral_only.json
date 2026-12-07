@@ -1,0 +1,8 @@
+{
+  "target": {"domain": "neutralonly.example", "url": "https://neutralonly.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#7A7A7A", "role": "neutral", "source": "static_css", "confidence": "measured"}
+    ]
+  }
+}

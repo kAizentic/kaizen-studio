@@ -1,0 +1,20 @@
+{
+  "target": {"domain": "nofonts.example", "url": "https://nofonts.example", "analyzed_at": "2026-07-01"},
+  "visual": {
+    "palette": [
+      {"hex": "#101820", "role": "primary", "source": "static_css", "confidence": "measured"},
+      {"hex": "#00A3E0", "role": "accent", "source": "static_css", "confidence": "measured"}
+    ],
+    "component_facts": {
+      "bg": "#00a3e0", "text_color": "#ffffff", "radius": "4px", "padding": "8px 14px",
+      "font_weight": "500", "source": "playwright", "confidence": "measured"
+    },
+    "logo_variants": [
+      {"label": "primary", "format": "svg", "source": "brandfetch", "path": "logos/wordmark.svg"}
+    ]
+  },
+  "positioning": {
+    "value_prop_stated": "Plain infrastructure, plainly explained",
+    "tone": [{"descriptor": "clear", "evidence": "short plain-language sentences"}]
+  }
+}
