@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 `1336086..162b4dd`
+
+- **Added** site synthesis: `site-synth`, `site-harvest`, `motion-forensics`, `studio`. Builds a multi-section site from a source URL or a design brief, rebuilding its layout and motion.
+- **Added** `site-cms`, an inline visual editor for the built site, with drag-reorder and undo.
+- **Changed** `animation-rig`: a parity check between the bench and the live site; updated bench and write-back server.
+
 ## 2026-10-03 `6c03c23..48e5841`
 
 ### Added
