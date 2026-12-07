@@ -1,0 +1,114 @@
+---
+id: site-cms
+name: site-cms
+provenance: authored
+slug: site-cms
+description: Inline visual editor for a Next.js site — click copy or images directly in the live render (in the browser, at the next dev URL) and edit them in place, persisting to a single site-content.json in the vault. Use when the user wants to edit a site's content in place, "edit it like a front-end CMS", click-to-edit a built site, set up inline/visual editing for a Next.js project, or edit site copy with the real production preview.
+version: 2.1.0
+category: Coding
+status: active
+hitl_gate: confirm
+tags: [cms, inline-editor, nextjs, visual-editing, content]
+inputs:
+  - a Next.js (app-router) project + a site-content.json of its copy
+outputs:
+  - an inline-editable site (next dev, in the browser) writing to output/sites/<slug>/site-content.json
+tools: [Read, Write, Edit, Bash]
+triggers:
+  - edit the site content in place
+  - inline / visual editing for my site
+  - click-to-edit the built site
+  - edit site copy like a CMS with the real preview
+  - set up the inline editor for my site
+dependencies: []
+composes_with: [site-harvest, site-synth, brand-teardown]
+owner: the operator
+last_updated: 2026-06-30
+---
+
+# site-cms
+
+An **inline visual editor** for a Next.js site: in the browser at the `next dev` URL you click a
+headline or image **in the real render** and edit it in place; the change saves to a single canonical
+`site-content.json` in the vault. It is a hand-rolled thin layer — the **editor kit** in
+`editor-kit/` — not a third-party CMS.
+
+Read `CONTEXT.md` (terms) and `docs/adr/` (0001 the architecture; 0002 why the browser is the
+surface — an Obsidian canvas web card was tried and dropped: Obsidian renders a localhost card blank).
+
+```
+browser → http://localhost:<port>/?edit=1   (next dev — the real render)
+   click text/image in the render ─▶ optimistic update + PATCH /api/cms
+                                             │
+                                             ▼
+                       output/sites/<slug>/site-content.json   (one source of truth)
+```
+
+Below: `SITE` = `output/sites/<slug>`, `PROJECT` = the Next.js project
+(e.g. `Desktop/studio-runs/<name>-next`).
+
+## Prerequisites
+
+- A Next.js **app-router** project with the `@/* -> ./*` tsconfig alias.
+
+## Command: `init <slug>` — make a site inline-editable
+
+1. **Seed content.** Create `SITE/site-content.json` from the project's current copy (or a
+   `brand_kit.json` / site-synth intent-first directive). Schema + the editable-field/path scheme: `references/schema.md`,
+   `references/section-catalog.md`.
+2. **Install the editor kit** into the project:
+   `node "SKILL/scripts/install_kit.mjs" <PROJECT> <abs path to SITE/site-content.json>` — copies
+   `components/cms/` + `app/api/cms/` and writes `PROJECT/.env.local` (`CMS_CONTENT_PATH`).
+3. **Content-layer refactor** (one-time, per the `editor-kit/README.md` recipe): in each section
+   component replace inline copy literals with `<Editable path="…">` / `<EditableImage path="…">`,
+   read list lengths via the content, and wrap the page in `<ContentProvider>` + `<EditToggle>`
+   (`export const dynamic = 'force-dynamic'`). If the site has entrance animations that hide content
+   (e.g. a `.reveal` class), add `html[data-cms-editing] .reveal{opacity:1!important;transform:none!important}`
+   and make rAF-based animations visibility-resilient (see the kit README) so editors always see
+   every field.
+4. **Run + verify:** `npm run dev` in `PROJECT`, then `npx tsc --noEmit` to catch type errors.
+5. **Open the editor:** `http://localhost:<port>/?edit=1` in the browser.
+6. **Completeness gate — do not skip.** With the editor open and the page fully scrolled/settled, run
+   `scripts/coverage-audit.js` (paste the whole file as a browser `javascript_tool` call at `?edit=1`,
+   or into the DevTools console). It mechanically lists every visible text run the wiring missed — the
+   hard gate is `missed` empty. Wire each miss (or mark genuine non-content with `data-cms-ignore` —
+   never clear the gate by ignoring real copy). This is what makes an `init` complete on the first pass.
+   Full walkthrough: `examples/init-with-coverage-gate.md`.
+
+Tell the user: click the **Edit** toggle, click any text/image in the render, type / swap, click
+away. Edits save automatically (debounced) to `site-content.json`.
+
+## Command: `edit <slug>` — resume editing
+
+Ensure `next dev` is running in `PROJECT` (start it if not), then open
+`http://localhost:<port>/?edit=1` in the browser. Nothing to rebuild — edits are live.
+
+## Command: `sync <slug>` — durability / production
+
+The vault's `site-content.json` is already the source of truth (the app reads/writes it via
+`CMS_CONTENT_PATH`), so there is nothing to copy. For a production build, also write a project-local
+`PROJECT/content/site-content.json` (the kit's default fallback) and run `next build`; the save/upload
+routes are hard-disabled outside dev.
+
+## How it works (the kit)
+
+- `<Editable>` renders the value and, in edit mode (`?edit=1`), becomes contentEditable; it commits
+  on **blur** (caret never jumps) and `ContentProvider` debounce-PATCHes `/api/cms`.
+- `<EditableImage>` shows a **swap** button → file picker → `POST /api/cms/upload` saves to
+  `PROJECT/public/cms/` and writes the new path back.
+- Paths are **section-relative** (`hero.headline`, `line.items[0].title`), resolved against the
+  sections array by `components/cms/path.ts` — not literal object paths.
+- The save routes only run when `NODE_ENV==='development'`.
+
+## Scope
+
+- **Text + images** are editable. Adding/removing sections or list items and reordering are **not**
+  inline yet — edit `site-content.json` for structure, then refresh.
+- Single Next.js project per site; `next dev` must be running to edit.
+
+## Files
+
+- `editor-kit/` — the copy-in layer (`components/cms/*`, `app/api/cms/*`) + integration `README.md`.
+- `scripts/install_kit.mjs` — drop the kit into a Next.js project + wire `.env.local` in one command.
+- `references/schema.md`, `references/section-catalog.md` — content model, path scheme, section types.
+- `CONTEXT.md`, `docs/adr/` — glossary and the architecture decisions (0001 + 0002).

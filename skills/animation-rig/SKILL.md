@@ -4,7 +4,7 @@ name: animation-rig
 provenance: authored
 slug: animation-rig
 description: "Live parametric tuning bench for any animation/component: scrub a timeline, drag knobs, hit Apply to write tuned call-site props back to the code. Auto-wires knobs by reading the target's props; falls back to declared config. Trigger: /animation-rig, 'rig/tune this animation', 'knobs for this component'."
-version: 1.1.0
+version: 1.3.0
 category: Coding
 status: active
 hitl_gate: confirm
@@ -24,7 +24,7 @@ dependencies: []
 composes_with: []
 references: [binding-model, runtime]
 owner: the operator
-last_updated: 2026-08-20
+last_updated: 2026-10-16
 ---
 
 # Animation Rig
@@ -126,6 +126,31 @@ The user tunes, then clicks **✓ Apply**. Apply POSTs the tune to `serve.py`, w
 `<Component>.usage.tsx` (call-site props), an optional demo patch, and a JSON sidecar. **Apply is the
 human-triggered confirmation** — never fire it programmatically or apply on the user's behalf without
 the click. Standing up the bench is read-only; only Apply writes.
+
+### Step 6b — Parity: does the consumer show what the bench showed?
+A tune can be right in the bench and wrong on the site with nothing in the diff: the bench sizes from its
+canvas and plays the loop over its own `dur`, the consumer sizes and clocks itself. Both conversions broke
+silently on 2026-10-16 (cells 17% small; motion at half speed) and both survived a look. So Apply records
+the bench's **canvas** size (`frameW`/`frameH`, not the stage; the page can hold a minimum canvas height)
+and its loop duration (`loopSeconds`) into the shipped tune, and **`scripts/parity_check.py`** measures:
+- the consumer runs under a paused fake clock, so its loop phase after `run_for(T)` is exactly `T/loopSeconds`;
+  the bench page is rendered at that phase; the two are compared by normalised cross-correlation at the
+  zoom the framing rule predicts. Correct pair: 0.95+; 0.3 s of phase error drops it to ~0.5.
+- on a low match it diagnoses: a zoom search names a framing error, a phase search names a speed ratio.
+- `--self-test` must pass first: a pure-zoom break (narrower bench canvas) and a 2x speed break each have
+  to fail the gate and be named. Autocorrelation and spectral cell metrics were tried and rejected: they
+  track the line width, which does not scale with the cells (a check that cannot fail is not a check).
+
+Wire it with a `parity` block in `rig.config.json` (`consumerUrl`, `consumerCanvas`, `benchPage`,
+`benchCanvas`, `viewport`, `checker`, `minMatch`). `serve.py` runs it in the background after every Apply
+and the bench toasts the verdict (or says it skipped because the consumer was down); the consumer repo
+can run it before push from a git-ignored local config (parts-bin: `publish-check` stage 4c,
+`.rig-parity.json`). Exit 0 pass, 1 fail, 2 could not measure — 2 is never "clean".
+First wired on `sun-glitter` → parts-bin `DigitalWaves`. The templates carry the runner, `GET /parity`
+and the bench toast, **dormant until a `parity` block is configured**; the checker needs the
+`rig.config.json` + `demoTune` layout (Step 3) and a seekable time-driven loop on both sides. It does not
+fit a pointer/scroll-driven target (ripple-surface: clicks, rain, scroll intro) or a rig whose tune ships
+nowhere (type-surfacing): both carry the dormant hook, neither is measured, and neither should be claimed as covered.
 
 ### Step 7 — Record
 Record the tuned result as the component's new canonical tune (commit the sidecar and the

@@ -53,6 +53,15 @@
   .insp{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:7px 14px;border-top:1px solid var(--line);background:var(--panel)}
   .insp .grp{display:flex;align-items:center;gap:6px}.insp .sep{width:1px;align-self:stretch;background:var(--line)}
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#12351f;color:#9ff0c4;border:1px solid #2f6b48;border-radius:9px;padding:9px 15px;font-size:12px;z-index:60;opacity:0;transition:opacity .22s;pointer-events:none;max-width:70vw;text-align:center}
+  /* knobs tray (2026-10-14): the knob menu is a tray at the bottom edge that collapses to a handle so the
+     preview and timeline get the room; click the handle or press K. Open state persists per target. */
+  .tray{border-top:1px solid var(--line);background:var(--panel-2)}
+  .tray-handle{display:flex;align-items:center;gap:10px;padding:5px 14px;cursor:pointer;user-select:none;font-size:11px;color:var(--ink-dim)}
+  .tray-handle:hover{color:var(--ink)}.tray-handle .grip{width:36px;height:4px;border-radius:2px;background:#3a4051}
+  .tray-handle .spacer{flex:1}.tray-handle .tag{color:var(--ink-dim)}
+  .tray-body{max-height:40vh;overflow:auto;transition:max-height .22s ease}
+  .tray.collapsed .tray-body{max-height:0;overflow:hidden}
+  .tray .knobs{border-top:0}
   /* ⛶ maximize the preview — header + knobs + clock stay floating so you can still tune; Esc exits */
   .previewmax{overflow:hidden}
   .previewmax header{position:fixed;top:0;left:0;right:0;z-index:9992;background:rgba(15,17,22,.92);backdrop-filter:blur(6px)}
@@ -83,13 +92,16 @@
   <div id="scrollproxy" style="position:fixed;right:14px;top:110px;width:26px;height:220px;z-index:20;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto;display:none">
     <div style="position:sticky;top:0;writing-mode:vertical-rl;font-size:9px;color:var(--ink-faint);padding:6px 0;text-align:center">scroll ↑↓</div><div style="height:900px;width:1px"></div></div>
   <footer>
-    <div class="knobs" id="knobs"><span class="tag">knobs</span></div>
     <div class="tbar"><div class="read">clock <b id="clk">0.000</b></div>
       <button id="scrub0" class="ghost">⤒ 0</button><button id="scrubm" class="ghost">◐ .5</button><button id="scrub1" class="ghost">⤓ 1</button>
       <div class="spacer"></div><div class="read muted" id="selname">— no track selected —</div></div>
     <div class="timeline"><div class="col-labels"><div class="lbl-head">CONTENT TRACKS</div><div id="rowlabels"></div></div>
       <div><div class="ruler" id="ruler"></div><div class="lanes" id="lanes"><div id="playhead" style="left:0"></div></div></div></div>
     <div class="insp" id="insp"><span class="muted">Optional: add content tracks to give separate elements independent timing.</span></div>
+    <div class="tray" id="tray">
+      <div class="tray-handle" id="trayhandle" title="Collapse or expand the knobs (K)"><span class="tag">KNOBS</span><span class="muted" id="traycount"></span><span class="spacer"></span><span class="grip"></span><span class="spacer"></span><span id="traychev">▾ collapse</span></div>
+      <div class="tray-body"><div class="knobs" id="knobs"></div></div>
+    </div>
   </footer>
 
 <script>
@@ -268,13 +280,32 @@ function exportJSON(){return JSON.stringify({target:RIG.target,knob,dur:$('#dur'
 function toast(msg,bg,fg){const t=$('#toast');t.textContent=msg;t.style.background=bg||'#12351f';t.style.color=fg||'#9ff0c4';t.style.borderColor=bg?'transparent':'#2f6b48';t.style.opacity='1';clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity='0',4600);}
 $('#export').onclick=()=>{ navigator.clipboard?.writeText(exportJSON()); toast('Tune JSON copied to clipboard'); };
 $('#apply').onclick=async()=>{ persist();
-  const payload={target:RIG.target,knob,dur:$('#dur').value,generatedAt:new Date().toISOString(),
+  // frame: the CSS size of the CANVAS the tune was judged on, so the consumer can reproduce this framing at
+  // its own size. The canvas, not the stage: the page holds a minimum canvas height, so a short stage still
+  // draws from a taller canvas (measured 2026-10-16: stage 769 tall, canvas 908) and the stage size lies.
+  let cv=null; try{cv=$('#stage iframe')?.contentDocument?.querySelector('canvas');}catch(e){}
+  const fr=(cv||$('#stage')).getBoundingClientRect();
+  const payload={target:RIG.target,knob,frame:[Math.round(fr.width),Math.round(fr.height)],dur:$('#dur').value,generatedAt:new Date().toISOString(),
     tracks:tracks.map(({target,property,from,to,start,end,easing})=>({target,property,from,to,start,end,easing}))};
   toast('Applying…','#1a2733','#bcd6ee');
   try{const r=await fetch(RIG.apply.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const j=await r.json();
-    if(j.ok)toast('✓ Wrote '+j.wrote.length+' files — '+j.wrote.join('  ·  '));else toast('✕ '+(j.error||'apply failed'),'#3a1a1a','#f0b0b0');
+    if(j.ok){toast('✓ Wrote '+j.wrote.length+' files — '+j.wrote.join('  ·  '));pollParity();}else toast('✕ '+(j.error||'apply failed'),'#3a1a1a','#f0b0b0');
   }catch(e){toast('✕ No write-back server. Run serve.py and open the bench from its origin.','#3a1a1a','#f0b0b0');}};
+
+// After Apply, serve.py measures the consumer against this bench (parity_check.py) in the background;
+// the verdict arrives as a toast. Full report: GET /parity. A skip (consumer not running) says so.
+async function pollParity(){
+  for(let i=0;i<80;i++){
+    await new Promise(r=>setTimeout(r,i?3000:4500));
+    let p; try{p=await (await fetch('/parity',{cache:'no-store'})).json();}catch(e){return;}
+    if(p.state==='queued'||p.state==='running'){if(i===0)toast('Parity: measuring the site against this bench…','#1a2733','#bcd6ee');continue;}
+    if(p.state==='skipped'){toast('Parity skipped — '+p.summary,'#2a2a1a','#e8dca0');return;}
+    if(p.state==='done'){const good=p.verdict==='PASS';
+      toast((good?'✓ Parity: the site matches the bench':'✕ Parity '+p.verdict+' — see /parity')+'  ·  '+p.summary,good?'#16301e':'#3a1a1a',good?'#b8e8c4':'#f0b0b0');
+      if(!good)console.warn('[parity]\n'+p.report);return;}
+  }
+}
 
 //////////////////// WIRING ////////////////////
 document.querySelectorAll('#axis button').forEach(b=>b.onclick=()=>setAxis(b.dataset.axis));
@@ -284,6 +315,13 @@ $('#reset').onclick=()=>{RIG.knobs.forEach(k=>knob[k.key]=k.def);setKnobDom();tr
 $('#scrub0').onclick=()=>{pause();setClock(0);};$('#scrubm').onclick=()=>{pause();setClock(0.5);};$('#scrub1').onclick=()=>{pause();setClock(1);};
 proxy.addEventListener('scroll',()=>{if(axis==='scroll')onProxyScroll();});
 window.addEventListener('keydown',e=>{if(e.code==='Space'&&axis==='time'){e.preventDefault();playing?pause():play();}});
+// knobs tray: collapse/expand from the bottom edge; state kept per target; K toggles when no field is focused
+const TRAY_KEY='rig-tray-'+RIG.target;
+function setTray(open){document.getElementById('tray').classList.toggle('collapsed',!open);$('#traychev').textContent=open?'▾ collapse':'▴ expand';try{localStorage.setItem(TRAY_KEY,open?'1':'0');}catch(e){}}
+$('#trayhandle').onclick=()=>setTray(document.getElementById('tray').classList.contains('collapsed'));
+window.addEventListener('keydown',e=>{if((e.key==='k'||e.key==='K')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){setTray(document.getElementById('tray').classList.contains('collapsed'));}});
+$('#traycount').textContent=RIG.knobs.length+' knobs';
+try{ if(localStorage.getItem(TRAY_KEY)==='0')setTray(false); }catch(e){}
 $('#maxprev').onclick=()=>{const on=document.body.classList.toggle('previewmax');$('#maxprev').textContent=on?'✕ Exit preview':'⛶ Preview';applyClock(clock);};
 // Quit — stop the write-back server from the UI (two-click confirm; no blocking dialog)
 let _quitArmed=false;

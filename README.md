@@ -2,7 +2,7 @@
 
 Animation rigging that configures itself from your code. Reads a component's existing props, declares the ones that drive motion as variables, and puts each on a slider in a live tuning bench. Flags GSAP motion defects like layout-property animation and easing sprawl. Apply writes the tuned values back to the call site.
 
-Two parts:
+Four parts:
 
 - **`skills/animation-rig/`** - a live tuning bench for any animation. It drives the real component
   through a normalized `0→1` clock (time loop or scroll, swappable), auto-wires knobs from the
@@ -10,6 +10,14 @@ Two parts:
   component's own defaults.
 - **`analyzers/`** - zero-dependency static checks over React/TSX components: motion hygiene,
   prop-to-control inference, and the component's "seam" (the interface a caller changes from outside).
+- **`skills/site-synth/`, `skills/site-harvest/`, `skills/motion-forensics/`, `skills/studio/`** - site
+  synthesis. Give it a website or a design brief and it builds a multi-section Next.js site from
+  scratch. It reads the source site's layout and motion, including scroll-driven and WebGL motion,
+  and rebuilds it. Paid fonts and commissioned artwork are swapped for free stand-ins, and every
+  swap is disclosed in the footer.
+- **`skills/site-cms/`** - a visual editor for the built site. Click copy or images in the live
+  render to edit them in place, drag sections to reorder them, and undo. Everything saves to one
+  `site-content.json`.
 
 Some components built with these tools:
 **[mrmichael-parts-bin.netlify.app](https://mrmichael-parts-bin.netlify.app/)**.
@@ -27,6 +35,18 @@ Some components built with these tools:
 | `analyzers/infer-controls.mjs` | Reads a component's props and emits a candidate control manifest (widget kind, value type, unit, range guess). |
 | `analyzers/infer-seam.mjs` | Derives the component's token seam (`--site-*` vars) and prop seam, and flags seam smells. |
 | `analyzers/controls-schema.ts` | The control-manifest type the inferred manifests target. |
+| `skills/site-synth/` | The orchestrator: intake, design direction, build, critique, quality gates, optional deploy. Free and local by default; paid steps ask first. |
+| `skills/site-harvest/` | The build engine: section catalog, motion and layout forensics, craft and quality gates, its own ADRs and `FAILURE_LOG.md`. |
+| `skills/motion-forensics/` | Scrubs a live page across scroll offsets, detects the animation stack, and narrates the choreography from a filmstrip. |
+| `skills/studio/` | The entry point for building from a brief instead of a source site. |
+| `skills/site-cms/editor-kit/` | The inline editor that `scripts/install_kit.mjs` drops into a Next.js app router project. |
+| `skills/site-cms/docs/adr/` | Why the editor runs on the real render rather than a canvas board, and how the drag/reorder/undo layer works. |
+
+The site pipeline calls a few skills that aren't in this repo. `brand-teardown` and `site-crawl` are
+in [kaizen](https://github.com/kAizentic/kaizen). `frontend-design` and `ui-ux-pro-max` are
+third-party skills; install them from their own repos. The design-direction and SEO steps
+(`design-patterns`, `og-and-seo`) aren't published. The component library the pipeline builds
+into isn't included either; [the demo site](https://mrmichael-parts-bin.netlify.app/) shows it.
 
 ## Quick start
 

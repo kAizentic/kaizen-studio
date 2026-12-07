@@ -41,6 +41,49 @@ export function {component}Tuned({{ current, next }}: {{ current: ReactNode; nex
 }}
 '''
 
+PARITY_CONFIG_PATH = os.path.join(RIG_DIR, "rig.config.json")
+
+# Parity after Apply (animation-rig 1.3.0): once the tune is written, measure that the consumer renders it
+# the way the bench showed it (animation-rig/scripts/parity_check.py), in the background so Apply stays
+# instant; the bench polls GET /parity. DORMANT unless rig.config.json carries a "parity" block with a
+# checker + consumerUrl, and then it says when it skipped (consumer not running) instead of passing.
+PARITY = {"state": "idle"}
+
+
+def _parity_cfg():
+    try:
+        with open(PARITY_CONFIG_PATH, "r", encoding="utf-8") as f:
+            return json.load(f).get("parity") or {}
+    except Exception:
+        return {}
+
+
+def run_parity():
+    import subprocess, sys, time, urllib.request
+    par = _parity_cfg()
+    checker, consumer = par.get("checker"), par.get("consumerUrl")
+    if not (checker and consumer and os.path.isfile(checker)):
+        PARITY.update(state="skipped", summary="parity not configured (rig.config.json parity.checker / consumerUrl)")
+        return
+    try:
+        urllib.request.urlopen(consumer, timeout=3)
+    except Exception:
+        PARITY.update(state="skipped", summary="consumer not running at " + consumer + ", so parity was not measured")
+        return
+    PARITY.update(state="running", summary="measuring the consumer against the bench...")
+    time.sleep(3)                                     # let the dev server pick up the new tune file
+    r = subprocess.run([sys.executable, checker, os.path.dirname(PARITY_CONFIG_PATH)], capture_output=True, text=True, timeout=600)
+    out = (r.stdout + r.stderr).strip()
+    verdict = {0: "PASS", 1: "FAIL", 2: "COULD NOT MEASURE"}.get(r.returncode, "ERROR")
+    PARITY.update(state="done", verdict=verdict, summary=out.splitlines()[-1] if out else verdict, report=out)
+
+
+def kick_parity():
+    if _parity_cfg() and PARITY.get("state") != "running":
+        PARITY.clear(); PARITY.update(state="queued")
+        threading.Thread(target=run_parity, daemon=True).start()
+
+
 def numfmt(v, kind):
     if kind == "str":                      # colour / text knobs travel as strings
         return '"%s"' % str(v).replace('"', '\\"')
@@ -73,6 +116,10 @@ class H(SimpleHTTPRequestHandler):
         out = json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+    def do_GET(self):
+        if self.path.split("?")[0] == "/parity":
+            return self._json(200, PARITY)
+        return super().do_GET()
     def do_POST(self):
         path = self.path.split("?")[0]
         if path == "/shutdown":                 # UI "Quit" button → stop the server & exit
@@ -94,6 +141,7 @@ class H(SimpleHTTPRequestHandler):
                 wrote.append(SIDECAR_PATH)
             write_usage(k); wrote.append(USAGE_PATH)
             if patch_demo(k): wrote.append(DEMO_PATH)
+            kick_parity()
             base = os.path.commonpath([os.path.dirname(p) for p in wrote]) if len(wrote) > 1 else os.path.dirname(wrote[0])
             self._json(200, {"ok": True, "wrote": [os.path.basename(p) for p in wrote]})
         except Exception as e:
