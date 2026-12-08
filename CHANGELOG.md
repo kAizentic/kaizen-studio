@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08 `3b9f3c2..e7eeaf0`
+
+### Added
+- Site editor version history: every save is snapshotted. The History panel lists versions, names the current one, and restores one (a restore can be undone). The original and named versions are kept; autosaves are capped at 50.
+
+### Changed
+- The editor toolbar has a History button; the README and docs describe version history.
+
 ## 2026-12-08 `0f0cfb1..3aa4132`
 
 - Changed: the README now describes all three tools up front (site synthesis, the visual website builder, the animation rig), with a Quick start and a comparison section for each.
