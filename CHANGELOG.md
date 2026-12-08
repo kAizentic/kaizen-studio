@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 `0f0cfb1..3aa4132`
+
+- Changed: the README now describes all three tools up front (site synthesis, the visual website builder, the animation rig), with a Quick start and a comparison section for each.
+- Added: site-cms sets the site's colors and fonts from a panel (five color tokens, display and body fonts from a curated free set), rendered server-side so there is no flash.
+- Changed: theme changes, drags and edits are each one undo step.
+
 ## 2026-12-07 `fd43080..8f9e4df`
 
 - **Added** `design-patterns`: picks a design direction from a catalogue of archetypes and emits a buildable directive.
