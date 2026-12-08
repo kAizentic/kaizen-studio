@@ -6,14 +6,15 @@ restyle it and tune its animations on the live page, without writing code.
 
 ## What you can do with it
 
-- **Rebuild a site you admire, in your own brand.** Give it a website and the workflow reliably
-  builds a new one from scratch: the layout, the components, and the scroll and 3D effects that
-  make the original feel alive. Along the way it produces a brand template and a brand guide, and
-  the components it rebuilds can go into a parts library for the next site. Custom motion
-  forensics capture how each effect moves, so the rebuild has the same feel, not only the same
-  look.
-- **Start from a brief instead.** Describe the site you want and it picks a design direction and
-  builds that, with SEO metadata and a social share image finished for you.
+- **Rebuild your own site on a modern stack.** Give it your current website and the workflow
+  reliably rebuilds it from scratch as a Next.js site: the layout, the components, and the scroll
+  and 3D effects, with a brand template and a brand guide produced along the way. Every component
+  it builds can go into a parts library for the next site.
+- **Design something new from a brief.** Describe the site you want and it picks a design direction
+  and builds that, with SEO metadata and a social share image finished for you.
+- **Learn how well-made sites move.** Custom motion forensics study how a page's scroll and 3D
+  effects are built and timed, and write up the choreography, so you can design original motion
+  with the same craft.
 - **Edit the site like a page builder.** Select and arrange sections and components, edit text and
   images in place, choose fonts and set colors, right on the live site in a Claude-connected
   staging environment. Every change can be undone, and earlier versions can be restored.
@@ -26,9 +27,9 @@ restyle it and tune its animations on the live page, without writing code.
 
 Three tools that work as one pipeline:
 
-- **Site synthesis** builds a multi-section Next.js site from a source site or a brief. It reads the
-  source's brand, layout, components and motion, including scroll-driven and WebGL motion, and
-  rebuilds them.
+- **Site synthesis** builds a multi-section Next.js site from your existing site or from a brief.
+  From an existing site, it reads the brand, layout, components and motion, including scroll-driven
+  and WebGL motion, and rebuilds them.
 - **The visual builder** runs on the real render of your site, not a canvas copy, and saves every
   change to one file in your repo.
 - **Animation rigging configures itself from your code.** It reads a component's props, declares
@@ -40,8 +41,8 @@ The parts:
 
 - **`skills/site-synth/`, `skills/site-harvest/`, `skills/motion-forensics/`, `skills/studio/`** - site
   synthesis. `site-synth` runs the pipeline end to end; `studio` is the entry point for building from
-  a brief instead of a source site. Paid fonts and commissioned artwork are swapped for free
-  stand-ins, and every swap is disclosed in the footer.
+  a brief instead of an existing site. Fonts and artwork it isn't licensed to reuse are swapped for
+  free stand-ins, and every swap is disclosed in the footer.
 - **`skills/design-patterns/`, `skills/brand-guide/`, `skills/apply-brand/`, `skills/og-and-seo/`,
   `skills/interactive-hero-banner/`** - the design steps site synthesis calls: a design direction,
   a brand guide site, brand application, SEO and share metadata, and a cursor-reactive hero.
@@ -75,7 +76,7 @@ Some components built with these tools:
 | `skills/site-synth/` | The orchestrator: intake, design direction, build, critique, quality gates, optional deploy. Free and local by default; paid steps ask first. |
 | `skills/site-harvest/` | The build engine: section catalog, motion and layout forensics, craft and quality gates, its own ADRs and `FAILURE_LOG.md`. |
 | `skills/motion-forensics/` | Scrubs a live page across scroll offsets, detects the animation stack, and narrates the choreography from a filmstrip. |
-| `skills/studio/` | The entry point for building from a brief instead of a source site. |
+| `skills/studio/` | The entry point for building from a brief instead of an existing site. |
 | `skills/site-cms/editor-kit/` | The inline editor that `scripts/install_kit.mjs` drops into a Next.js app router project. |
 | `skills/site-cms/docs/adr/` | Why the editor runs on the real render rather than a canvas board, and how the drag/reorder/undo layer works. |
 | `skills/design-patterns/` | Picks a design direction for a brand and a vibe from a catalogue of award-grade archetypes, and emits a buildable directive: layout, hero, motion, type, color. |
@@ -96,7 +97,7 @@ Requires Claude Code, Node 18+ and Python 3 (the rig's write-back server). No np
 **Build a site.** Copy the folders under `skills/` into `~/.claude/skills/`, then in Claude Code:
 
 ```text
-/site-synth https://example.com              # rebuild an existing site's design and motion
+/site-synth https://your-site.com            # rebuild your current site
 /studio a portfolio site for a ceramics studio, warm and editorial   # or start from a brief
 ```
 
@@ -137,10 +138,10 @@ window. `FAILURE_LOG.md` has the two cases that made this a rule.
 ### Site synthesis and the builder
 
 **Prompt-to-site generators** ([v0](https://v0.dev), [Lovable](https://lovable.dev),
-[Bolt](https://bolt.new)) start from a description. Site synthesis can start from one too, but it
-can also start from a live site: it scrubs the page across scroll offsets, detects the animation
-stack (GSAP, ScrollTrigger, Lenis, Three.js), and rebuilds the choreography rather than a static
-look. Paid fonts and commissioned artwork in the source are swapped for free stand-ins, and every
+[Bolt](https://bolt.new)) start from a description. Site synthesis can start from one too, and it
+can also start from your live site: it scrubs the page across scroll offsets, detects the animation
+stack (GSAP, ScrollTrigger, Lenis, Three.js), and carries the motion over rather than only the
+static look. Fonts and artwork it isn't licensed to reuse are swapped for free stand-ins, and every
 swap is disclosed in the built site's footer.
 
 **Visual builders** ([Webflow](https://webflow.com), [Framer](https://www.framer.com)) host the site
