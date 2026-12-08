@@ -9,13 +9,19 @@ single `site-content.json`. See `../CONTEXT.md` for terms and `../docs/adr/0001-
 components/cms/
   path.ts              get/set by dotted path ("hero.headline", "x.items[0].y")
   content.server.ts    server read of the canonical JSON via CMS_CONTENT_PATH
-  ContentProvider.tsx  client state + optimistic update + debounced save
+  ContentProvider.tsx  client state + optimistic update + debounced save; section order,
+                       free-drag offsets, undo/redo history; optional freezeMotion
   Editable.tsx         <Editable as="h1" path="hero.headline" /> — click-to-edit text
   EditableImage.tsx    <EditableImage path="hero.image" /> — click-to-swap image
+  Movable.tsx          <Movable movePath="hero.wordmark"> — drag an element anywhere (ADR-0003)
+  SortableSections.tsx renders sections in content order; grip drag + up/down reorder (ADR-0003)
+  freezeMotion.ts      forces prefers-reduced-motion in edit mode so GSAP sections sit at rest
   controls.tsx         useControls() + <ControlsPanel> — attribute fields/sliders for a
                        component's props (from its <Component>.controls.ts manifest)
-  EditToggle.tsx       floating Edit/Done toggle (?edit=1)
-app/api/cms/route.ts        PATCH { path, value } -> writes JSON (dev only)
+  theme.ts             site-wide theme: colour tokens, 20 curated free Google Fonts, themeCss()
+  ThemePanel.tsx       <SiteTheme/> applies the theme; <ThemePanel/> edits it (colours + fonts)
+  EditToggle.tsx       floating Edit/Done toggle (?edit=1) + undo/redo buttons, Ctrl/Cmd+Z
+app/api/cms/route.ts        PATCH { path, value } -> one field; PUT { content } -> whole tree (dev only)
 app/api/cms/upload/route.ts POST { file, path } -> saves to /public/cms, updates JSON (dev only)
 ```
 
@@ -78,6 +84,42 @@ Recipe (per section that wants it):
 
 Notes: the panel renders nothing outside edit mode; the section wrapper must be `position:relative`
 (the panel is `position:absolute`). Structure (which sections/how many items) stays JSON-only, per v1.
+
+## Arrange: reorder sections, drag elements (ADR-0003)
+
+- **Sections:** render them through `<SortableSections>` (it reads `sections[]` order). In edit mode each
+  section gets a grip (drag) and up/down buttons; the new order is saved as the `sections[]` order.
+- **Elements:** wrap an element in `<Movable movePath="hero.wordmark">` to give it a drag handle; the
+  offset saves to `content.offsets`. Put `Movable` on a wrapper GSAP does not animate, never on the
+  animated node itself, so the offset composes with the motion instead of fighting it.
+- **Motion-heavy pages:** `<ContentProvider freezeMotion>` makes edit mode report reduced motion, so
+  every GSAP section shows its at-rest layout and can be edited. Guard refs inside `matchMedia`
+  callbacks (`if (!ref.current) return`) when edit mode swaps an animated node out.
+- Every edit, drag and reorder is **one undo step** (↶/↷, Ctrl/Cmd+Z, Ctrl+Shift+Z, Ctrl+Y). History
+  lasts for the editing session.
+
+## Site theme: colours + fonts (optional, whole site)
+
+```tsx
+import { SiteTheme, ThemePanel } from "@/components/cms/ThemePanel";
+<ContentProvider initial={content} editing={editing}>
+  <SiteTheme />          {/* first: renders the theme <style> + font <link>, server-side, no flash */}
+  {/* sections */}
+  <ThemePanel />         {/* edit mode only: "Theme" button above the Edit toggle */}
+  <EditToggle />
+</ContentProvider>
+```
+
+- **Colours** set the five parts-bin tokens (`--site-paper`, `--site-ink`, `--site-muted`,
+  `--site-hairline`, `--site-accent`) on `:root` and on any element marked `data-site-theme`. If the site
+  sets its tokens on a wrapper rather than `:root`, add `data-site-theme` to that wrapper, or the
+  wrapper's own values win. Sections that deliberately re-set tokens deeper (an inverted band) keep theirs.
+- **Fonts** come from a curated list of 20 free Google Fonts in `theme.ts` (never a paid face). The
+  display font applies to `.font-display`, `h1`–`h3`; the body font to `body`. A heading that sets its
+  own `font-family` through a class is not reached; change that class to use `var(--site-font-display)`.
+- Fonts load from Google's CDN in the browser (cached by the browser). Nothing is downloaded into the
+  project. While the panel is open it loads all 20 so each option previews in its own face.
+- Values save to `theme` in `site-content.json` like any edit; every change is one undo step.
 
 ## Notes
 

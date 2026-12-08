@@ -121,8 +121,9 @@ just on request):
    into `components/cms/` + `app/api/cms/` and writes `.env.local` (`CMS_CONTENT_PATH`).
 3. **Bind copy through the content layer instead of inline literals:** every section component reads
    its copy from `site-content.json` and wraps it in `<Editable path="…">` / `<EditableImage path="…">`;
-   wrap the page in `<ContentProvider initial={getContent()} editing>` + `<EditToggle>` with
-   `export const dynamic = 'force-dynamic'`. (This replaces "wire copy into JSX" from Step 4.)
+   wrap the page in `<ContentProvider initial={getContent()} editing>` + `<SiteTheme>` (first) +
+   `<ThemePanel>` + `<EditToggle>` with `export const dynamic = 'force-dynamic'`, so the site's colours
+   and fonts are editable too (site-cms kit README "Site theme"). (This replaces "wire copy into JSX" from Step 4.)
 4. Entrance animations must not hide content while editing: add
    `html[data-cms-editing] .reveal{opacity:1!important;transform:none!important}` and make rAF-based
    reveals visibility-resilient (snap to final state when `document.hidden`; see the kit README).

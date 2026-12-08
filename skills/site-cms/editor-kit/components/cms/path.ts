@@ -16,6 +16,21 @@ function resolve(content: Json, path: string, create = false): { container: Json
   const meta = /^meta\.(.+)$/.exec(path);
   if (meta) return content?.meta ? { container: content.meta, key: meta[1] } : undefined;
 
+  // Site-wide theme (ThemePanel), a top-level `theme` object, not a section:
+  //   "theme"                       -> content.theme (whole object; read-only use)
+  //   "theme.colors.--site-ink"     -> content.theme.colors["--site-ink"]
+  //   "theme.fonts.display"         -> content.theme.fonts.display
+  // Must precede the field rule below, which would otherwise read "theme" as a section id.
+  // Lazily created on write, so a site that never touches the theme has no `theme` key.
+  if (path === "theme") return content ? { container: content, key: "theme" } : undefined;
+  const theme = /^theme\.(colors|fonts)\.(.+)$/.exec(path);
+  if (theme) {
+    if (!content) return undefined;
+    if (!content.theme) { if (!create) return undefined; content.theme = {}; }
+    if (!content.theme[theme[1]]) { if (!create) return undefined; content.theme[theme[1]] = {}; }
+    return { container: content.theme[theme[1]], key: theme[2] };
+  }
+
   // Component control values live in a per-section `props` bag, separate from copy `fields`:
   //   "hero.props.growDistancePx" -> sections[id=hero].props.growDistancePx
   //   "hero.props"                -> sections[id=hero].props  (whole bag; for useControls)

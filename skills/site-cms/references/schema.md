@@ -69,11 +69,35 @@ edited via sliders/fields (see the editor-kit README "Component controls"). It i
 - Which props are exposed + their ranges come from `<Component>.controls.ts` (site-harvest parts-bin).
   Only perceptual-and-safe props are exposed; structural props stay JSON-only.
 
+## Site theme
+
+An optional top-level **`theme`** object, written by the editor's Theme panel (`ThemePanel.tsx`):
+
+```jsonc
+"theme": {
+  "colors": { "--site-ink": "#1d3557", "--site-accent": "#e63946" },   // any of the 5 parts-bin tokens
+  "fonts":  { "display": "Fraunces", "body": "Manrope" }               // names from theme.ts FONTS
+}
+```
+
+- Paths: `theme.colors.--site-ink`, `theme.fonts.display`, and `theme` (whole object, read-only use).
+  Resolved by `path.ts` before the section rules, so **no section may use the id `theme`**.
+- Lazily created on first write; a site never themed has no `theme` key and renders as before.
+- Only plain colour values are applied (hex, rgb/rgba, hsl/hsla, a colour name); anything else is ignored.
+- `meta.tokens` / `meta.fonts` (above) are separate: they describe the site's own defaults and are not
+  touched by the panel.
+
+## Layout: order + offsets (ADR-0003)
+
+- **Section order** is the `sections[]` array order. The editor's grip/up-down reorder rewrites it.
+- **`offsets`** (optional, top level) maps a `Movable` key to a pixel offset:
+  `"offsets": { "hero.wordmark": { "x": 24, "y": -10 } }`. Keyed by logical path, so it survives reorder.
+
 ## Structure vs copy
 
-The inline editor changes **copy**, **image paths**, and (opt-in) a component's **`props`** (above).
-**Structure** — adding/removing sections or list items, reordering, tokens — is edited directly in
-`site-content.json` (then refresh the page). This boundary is intentional for v1.
+The inline editor changes **copy**, **image paths**, a component's **`props`**, the site **`theme`**,
+section **order** and element **offsets**. Adding or removing sections or list items is still edited
+directly in `site-content.json` (then refresh the page).
 
 ## Section IDs
 

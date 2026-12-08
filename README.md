@@ -1,23 +1,36 @@
 # kaizen-studio
 
-Animation rigging that configures itself from your code. Reads a component's existing props, declares the ones that drive motion as variables, and puts each on a slider in a live tuning bench. Flags GSAP motion defects like layout-property animation and easing sprawl. Apply writes the tuned values back to the call site.
+Design tools for building websites with Claude Code, from a source site or a design brief through
+to tuned motion. Three tools that work as one pipeline:
 
-Four parts:
+- **Site synthesis.** Give it a website or a design brief and it builds a multi-section Next.js
+  site. It reads the source's brand, layout, components and motion, including scroll-driven and
+  WebGL motion, and rebuilds them. It picks a design direction, turns the brand into a template and
+  a brand guide, and finishes the SEO metadata and share image.
+- **A visual website builder.** On the live site, select and arrange sections and components, edit
+  text and images in place, choose fonts and set colors. Every change can be undone.
+- **Animation rigging that configures itself from your code.** It reads a component's props, puts
+  the ones that drive motion on sliders in a live tuning bench, and flags GSAP motion defects like
+  layout-property animation and easing sprawl. Apply writes the tuned values back to the call site.
 
+The parts:
+
+- **`skills/site-synth/`, `skills/site-harvest/`, `skills/motion-forensics/`, `skills/studio/`** - site
+  synthesis. `site-synth` runs the pipeline end to end; `studio` is the entry point for building from
+  a brief instead of a source site. Paid fonts and commissioned artwork are swapped for free
+  stand-ins, and every swap is disclosed in the footer.
+- **`skills/design-patterns/`, `skills/brand-guide/`, `skills/apply-brand/`, `skills/og-and-seo/`,
+  `skills/interactive-hero-banner/`** - the design steps site synthesis calls: a design direction,
+  a brand guide site, brand application, SEO and share metadata, and a cursor-reactive hero.
+- **`skills/site-cms/`** - the visual builder. Click copy or images in the live render to edit them
+  in place, drag sections and elements to rearrange them, and set the site's colors and fonts from a
+  panel. Every edit is one undo step, and everything saves to one `site-content.json`.
 - **`skills/animation-rig/`** - a live tuning bench for any animation. It drives the real component
   through a normalized `0→1` clock (time loop or scroll, swappable), auto-wires knobs from the
   component's props, and on **Apply** writes the tune back as call-site props. It never touches the
   component's own defaults.
 - **`analyzers/`** - zero-dependency static checks over React/TSX components: motion hygiene,
   prop-to-control inference, and the component's "seam" (the interface a caller changes from outside).
-- **`skills/site-synth/`, `skills/site-harvest/`, `skills/motion-forensics/`, `skills/studio/`** - site
-  synthesis. Give it a website or a design brief and it builds a multi-section Next.js site from
-  scratch. It reads the source site's layout and motion, including scroll-driven and WebGL motion,
-  and rebuilds it. Paid fonts and commissioned artwork are swapped for free stand-ins, and every
-  swap is disclosed in the footer.
-- **`skills/site-cms/`** - a visual editor for the built site. Click copy or images in the live
-  render to edit them in place, drag sections to reorder them, and undo. Everything saves to one
-  `site-content.json`.
 
 Some components built with these tools:
 **[mrmichael-parts-bin.netlify.app](https://mrmichael-parts-bin.netlify.app/)**.
@@ -54,7 +67,25 @@ into isn't included either; [the demo site](https://mrmichael-parts-bin.netlify.
 
 ## Quick start
 
-Requires Node 18+ (analyzers) and Python 3 (the rig's write-back server). No npm install.
+Requires Claude Code, Node 18+ and Python 3 (the rig's write-back server). No npm install.
+
+**Build a site.** Copy the folders under `skills/` into `~/.claude/skills/`, then in Claude Code:
+
+```text
+/site-synth https://example.com              # rebuild an existing site's design and motion
+/studio a portfolio site for a ceramics studio, warm and editorial   # or start from a brief
+```
+
+Both run an intake first and ask before any paid step.
+
+**Edit it visually.** Drop the editor into the Next.js project the build produced, then run
+`next dev` and click Edit on the page:
+
+```bash
+node skills/site-cms/scripts/install_kit.mjs <project-dir> <abs-path-to>/site-content.json
+```
+
+**Tune and lint motion.**
 
 ```bash
 node analyzers/motion-checks.test.mjs                 # 21 paired regression fixtures
@@ -66,7 +97,7 @@ node analyzers/infer-seam.mjs path/to/Hero.tsx --stdout
 The analyzers parse one idiom exactly, `export default function Name({ a = d, ... }: { a?: T; ... })`,
 rather than being a general TypeScript parser. Anything outside that shape is flagged, not guessed.
 
-## Two ideas it rests on
+## Two ideas the rig rests on
 
 **The clock is the only thing the rig owns.** Every animation is driven by one normalized `0→1`
 value, so swapping a time loop for scroll position is nearly free, and the rig never re-implements
@@ -78,6 +109,22 @@ looks composed. The rig verifies motion by sampling computed style and position 
 window. `FAILURE_LOG.md` has the two cases that made this a rule.
 
 ## Unique Characteristics & Features
+
+### Site synthesis and the builder
+
+**Prompt-to-site generators** ([v0](https://v0.dev), [Lovable](https://lovable.dev),
+[Bolt](https://bolt.new)) start from a description. Site synthesis can start from one too, but it
+can also start from a live site: it scrubs the page across scroll offsets, detects the animation
+stack (GSAP, ScrollTrigger, Lenis, Three.js), and rebuilds the choreography rather than a static
+look. Paid fonts and commissioned artwork in the source are swapped for free stand-ins, and every
+swap is disclosed in the built site's footer.
+
+**Visual builders** ([Webflow](https://webflow.com), [Framer](https://www.framer.com)) host the site
+and keep the design in their own editor. `site-cms` runs on your own Next.js code: you edit the real
+render at your dev URL, and every change saves to one `site-content.json` in your repo. There is no
+canvas copy of the page to drift from the code.
+
+### The animation rig
 
 **Knob panels** ([Leva](https://github.com/pmndrs/leva), [Tweakpane](https://github.com/cocopon/tweakpane),
 [lil-gui](https://github.com/georgealways/lil-gui)) give you live controls, but the tuned values stay
