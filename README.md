@@ -1,18 +1,40 @@
 # kaizen-studio
 
-Design tools for building websites with Claude Code, from a source site or a design brief through
-to tuned motion. Three tools that work as one pipeline:
+Design tools that build a website with Claude and then let you finish it by eye. Show it a site
+you like, or describe the one you want, and it builds a working site you own. Then rearrange it,
+restyle it and tune its animations on the live page, without writing code.
 
-- **Site synthesis.** Give it a website or a design brief and it builds a multi-section Next.js
-  site. It reads the source's brand, layout, components and motion, including scroll-driven and
-  WebGL motion, and rebuilds them. It picks a design direction, turns the brand into a template and
-  a brand guide, and finishes the SEO metadata and share image.
-- **A visual website builder.** On the live site, select and arrange sections and components, edit
-  text and images in place, choose fonts and set colors. Every change can be undone, and saved
-  versions can be restored.
-- **Animation rigging that configures itself from your code.** It reads a component's props, puts
-  the ones that drive motion on sliders in a live tuning bench, and flags GSAP motion defects like
-  layout-property animation and easing sprawl. Apply writes the tuned values back to the call site.
+## What you can do with it
+
+- **Rebuild a site you admire, in your own brand.** Give it a website and the workflow reliably
+  builds a new one from scratch: the layout, the components, and the scroll and 3D effects that
+  make the original feel alive. Along the way it produces a brand template and a brand guide, and
+  the components it rebuilds can go into a parts library for the next site. Custom motion
+  forensics capture how each effect moves, so the rebuild has the same feel, not only the same
+  look.
+- **Start from a brief instead.** Describe the site you want and it picks a design direction and
+  builds that, with SEO metadata and a social share image finished for you.
+- **Edit the site like a page builder.** Select and arrange sections and components, edit text and
+  images in place, choose fonts and set colors, right on the live site in a Claude-connected
+  staging environment. Every change can be undone, and earlier versions can be restored.
+- **Tune animations by feel.** Point it at an animation in your code and each setting that shapes
+  the motion (speed, distance, timing, easing) goes on a slider in a live workbench, played on a
+  timeline or tied to scrolling. Drag until it looks right, press Apply, and the values are written
+  back into the code. It also flags common animation mistakes that make a page stutter.
+
+## How it works
+
+Three tools that work as one pipeline:
+
+- **Site synthesis** builds a multi-section Next.js site from a source site or a brief. It reads the
+  source's brand, layout, components and motion, including scroll-driven and WebGL motion, and
+  rebuilds them.
+- **The visual builder** runs on the real render of your site, not a canvas copy, and saves every
+  change to one file in your repo.
+- **Animation rigging configures itself from your code.** It reads a component's props, declares
+  the ones that drive motion as variables, and drives the real component through one time-or-scroll
+  clock. It flags GSAP motion defects like layout-property animation and easing sprawl, and Apply
+  writes the tuned values back to the call site.
 
 The parts:
 
