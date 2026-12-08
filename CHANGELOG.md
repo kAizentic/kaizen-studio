@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08 `0dfca8b..c3408c5`
+
+- Changed: the README opens with what you can do with the tools in plain language (rebuild a site in your own brand, start from a brief, edit like a page builder, tune animations by feel), followed by how it works.
+
 ## 2026-12-08 `3b9f3c2..e7eeaf0`
 
 ### Added
