@@ -3,8 +3,8 @@ id: site-cms
 name: site-cms
 provenance: authored
 slug: site-cms
-description: Inline visual editor for a Next.js site — in the live render (in the browser, at the next dev URL) click copy or images to edit them in place, drag sections and elements to rearrange them, and set the site's colours and fonts, with undo/redo, persisting to a single site-content.json in the vault. Use when the user wants to edit a site's content in place, "edit it like a front-end CMS", click-to-edit a built site, set up inline/visual editing for a Next.js project, or edit site copy with the real production preview.
-version: 3.1.0
+description: Inline visual editor for a Next.js site — in the live render (in the browser, at the next dev URL) click copy or images to edit them in place, drag sections and elements to rearrange them, and set the site's colours and fonts, with undo/redo and restorable version history, persisting to a single site-content.json in the vault. Use when the user wants to edit a site's content in place, "edit it like a front-end CMS", click-to-edit a built site, set up inline/visual editing for a Next.js project, or edit site copy with the real production preview.
+version: 3.2.0
 category: Coding
 status: active
 hitl_gate: confirm
@@ -105,8 +105,11 @@ routes are hard-disabled outside dev.
   `freezeMotion` holds GSAP sections at rest while editing.
 - **Theme:** `<ThemePanel>` sets the five `--site-*` colour tokens and a display/body font from 20
   curated free Google Fonts (saved to `theme`); `<SiteTheme>` renders it server-side in every mode.
-- **Undo/redo:** every edit, drag, reorder and theme change is one step (↶/↷, Ctrl/Cmd+Z). History
-  lasts for the editing session; saved history across sessions is the vault's git.
+- **Undo/redo:** every edit, drag, reorder and theme change is one step (↶/↷, Ctrl/Cmd+Z), for the
+  editing session.
+- **Version history:** every save also snapshots to `.history/` beside the content file (original +
+  last 50 editing bursts + named versions). The **History** button lists them and restores one
+  (restores are undoable). `history.server.ts` + `app/api/cms/history/`.
 - Paths are **section-relative** (`hero.headline`, `line.items[0].title`), resolved against the
   sections array by `components/cms/path.ts` — not literal object paths.
 - The save routes only run when `NODE_ENV==='development'`.

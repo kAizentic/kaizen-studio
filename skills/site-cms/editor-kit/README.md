@@ -20,8 +20,11 @@ components/cms/
                        component's props (from its <Component>.controls.ts manifest)
   theme.ts             site-wide theme: colour tokens, 20 curated free Google Fonts, themeCss()
   ThemePanel.tsx       <SiteTheme/> applies the theme; <ThemePanel/> edits it (colours + fonts)
-  EditToggle.tsx       floating Edit/Done toggle (?edit=1) + undo/redo buttons, Ctrl/Cmd+Z
+  EditToggle.tsx       floating Edit/Done toggle (?edit=1) + undo/redo buttons, Ctrl/Cmd+Z + History
+  HistoryPanel.tsx     version list: restore a saved version, or name the current one
+  history.server.ts    server-only snapshots in .history/ next to site-content.json
 app/api/cms/route.ts        PATCH { path, value } -> one field; PUT { content } -> whole tree (dev only)
+app/api/cms/history/route.ts GET versions; POST save (named) / restore (dev only)
 app/api/cms/upload/route.ts POST { file, path } -> saves to /public/cms, updates JSON (dev only)
 ```
 
@@ -120,6 +123,19 @@ import { SiteTheme, ThemePanel } from "@/components/cms/ThemePanel";
 - Fonts load from Google's CDN in the browser (cached by the browser). Nothing is downloaded into the
   project. While the panel is open it loads all 20 so each option previews in its own face.
 - Values save to `theme` in `site-content.json` like any edit; every change is one undo step.
+
+## Version history
+
+Every save also records a snapshot in `.history/` next to `site-content.json` (nothing to wire: it
+comes with the save route and the History button in `<EditToggle>`).
+
+- **Original:** the file as it was before the first edit. Kept forever.
+- **Autosave:** saves within 2 minutes of each other update one snapshot, so each autosave is the
+  state at the end of an editing burst. The newest 50 are kept; older ones are deleted.
+- **Named:** "Save version" in the panel names the current state. Kept forever.
+- **Restore** (two clicks, no dialog) writes the version back and is one undo step.
+- Size: one snapshot is the size of `site-content.json` (typically a few KB), so 50 autosaves stay
+  well under 1 MB per site. If the content file lives in git, consider gitignoring `.history/`.
 
 ## Notes
 

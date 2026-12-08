@@ -8,7 +8,8 @@ to tuned motion. Three tools that work as one pipeline:
   WebGL motion, and rebuilds them. It picks a design direction, turns the brand into a template and
   a brand guide, and finishes the SEO metadata and share image.
 - **A visual website builder.** On the live site, select and arrange sections and components, edit
-  text and images in place, choose fonts and set colors. Every change can be undone.
+  text and images in place, choose fonts and set colors. Every change can be undone, and saved
+  versions can be restored.
 - **Animation rigging that configures itself from your code.** It reads a component's props, puts
   the ones that drive motion on sliders in a live tuning bench, and flags GSAP motion defects like
   layout-property animation and easing sprawl. Apply writes the tuned values back to the call site.
@@ -24,7 +25,8 @@ The parts:
   a brand guide site, brand application, SEO and share metadata, and a cursor-reactive hero.
 - **`skills/site-cms/`** - the visual builder. Click copy or images in the live render to edit them
   in place, drag sections and elements to rearrange them, and set the site's colors and fonts from a
-  panel. Every edit is one undo step, and everything saves to one `site-content.json`.
+  panel. Every edit is one undo step, everything saves to one `site-content.json`, and a History
+  panel restores earlier versions.
 - **`skills/animation-rig/`** - a live tuning bench for any animation. It drives the real component
   through a normalized `0→1` clock (time loop or scroll, swappable), auto-wires knobs from the
   component's props, and on **Apply** writes the tune back as call-site props. It never touches the

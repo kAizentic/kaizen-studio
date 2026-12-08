@@ -93,6 +93,12 @@ An optional top-level **`theme`** object, written by the editor's Theme panel (`
 - **`offsets`** (optional, top level) maps a `Movable` key to a pixel offset:
   `"offsets": { "hero.wordmark": { "x": 24, "y": -10 } }`. Keyed by logical path, so it survives reorder.
 
+## Version history
+
+Snapshots live beside the file in `.history/<id>.json` (`{ savedAt, kind, label?, content }`, `kind` =
+`original` | `named` | `auto`). They are a record of this file, not part of it; restoring one writes its
+`content` back as `site-content.json`. See the kit README "Version history".
+
 ## Structure vs copy
 
 The inline editor changes **copy**, **image paths**, a component's **`props`**, the site **`theme`**,

@@ -1,9 +1,11 @@
 "use client";
 // Floating Edit/Done toggle. Flips the ?edit=1 query param (the whole page re-reads it via the
-// server component) and shows the current save status while editing, plus undo/redo controls.
+// server component) and shows the current save status while editing, plus undo/redo controls and
+// the version-history panel.
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useCms } from './ContentProvider';
+import { HistoryPanel } from './HistoryPanel';
 
 export function EditToggle() {
   const cms = useCms();
@@ -11,6 +13,7 @@ export function EditToggle() {
   const pathname = usePathname();
   const sp = useSearchParams();
   const editing = !!cms?.editing;
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   // Ctrl/Cmd+Z = undo, Ctrl/Cmd+Shift+Z or Ctrl+Y = redo (edit mode only).
   useEffect(() => {
@@ -41,6 +44,8 @@ export function EditToggle() {
         <>
           <button type="button" onClick={() => cms.undo()} disabled={!cms.canUndo} title="Undo (Ctrl/Cmd+Z)" style={toolBtn(cms.canUndo)}>↶</button>
           <button type="button" onClick={() => cms.redo()} disabled={!cms.canRedo} title="Redo (Ctrl/Cmd+Shift+Z)" style={toolBtn(cms.canRedo)}>↷</button>
+          <button type="button" onClick={() => setHistoryOpen((o) => !o)} aria-expanded={historyOpen} title="Version history" style={toolBtn(true)}>History</button>
+          {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
         </>
       )}
       <button

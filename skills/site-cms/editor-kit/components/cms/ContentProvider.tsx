@@ -27,6 +27,8 @@ type Cms = {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  // version restore: the server already wrote `content`; swap it in as one undo step
+  replaceAll: (content: any) => void;
 };
 
 const CmsContext = createContext<Cms | null>(null);
@@ -139,10 +141,14 @@ export function ContentProvider(
     const snap = redoStack.current.pop(); commit(snap); saveAll(snap); syncFlags();
   };
 
+  // A restored version was already written by the server, so no save here; undo puts the
+  // pre-restore tree back (and that undo saves normally).
+  const replaceAll = (next: any) => { pushHistory(); commit(next); setStatus('version restored ✓'); };
+
   const sections = content?.sections || [];
 
   return (
-    <CmsContext.Provider value={{ editing, status, get, set, sections, reorder, getOffset, setOffset, beginGesture, undo, redo, canUndo, canRedo }}>
+    <CmsContext.Provider value={{ editing, status, get, set, sections, reorder, getOffset, setOffset, beginGesture, undo, redo, canUndo, canRedo, replaceAll }}>
       {children}
     </CmsContext.Provider>
   );
