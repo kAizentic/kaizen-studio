@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08 `33aab7c..bc3c64e`
+
+- Changed: the README describes site synthesis by its uses: rebuilding your own site on a modern stack, designing from a brief, and studying how well-made sites move.
+
 ## 2026-12-08 `0dfca8b..c3408c5`
 
 - Changed: the README opens with what you can do with the tools in plain language (rebuild a site in your own brand, start from a brief, edit like a page builder, tune animations by feel), followed by how it works.
